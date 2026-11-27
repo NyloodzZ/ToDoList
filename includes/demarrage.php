@@ -11,4 +11,5 @@ ini_set("display_errors", "0");
 
 // 3) Charge ce dont toutes les pages ont besoin.
 require_once __DIR__ . "/fonctions.php";
+require_once __DIR__ . "/requetes.php";
 require_once __DIR__ . "/connexion-bdd.php";

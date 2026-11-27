@@ -14,3 +14,15 @@ footer {
     color: #666;
     font-size: 0.9rem;
 }
+
+.erreur {
+    color: #b00020;
+    background: #fdecea;
+    padding: 0.5rem;
+}
+
+.succes {
+    color: #1b5e20;
+    background: #e8f5e9;
+    padding: 0.5rem;
+}
