@@ -1,2 +1,53 @@
 # ToDoList
-Application web de gestion de tâches (to-do list) en PHP, avec une base de données MySQL. Chaque utilisateur se connecte, puis gère ses propres listes de tâches.
+
+Application web de gestion de tâches (to-do list) en PHP, avec une base de données MySQL/MariaDB. Chaque utilisateur se connecte, puis gère ses propres listes de tâches.
+
+Projet de BTS SIO 2 (option SLAM), partie 1 : PHP « classique » (chapitres 1 à 8 du cours). La partie 2 transformera la même application en architecture MVC.
+
+> Projet en cours de construction : voir l'état d'avancement en bas de page.
+
+## Prérequis
+
+- WampServer (Apache, PHP 8.2 ou plus, MySQL ou MariaDB)
+- Git
+
+## Installation
+
+1. Cloner le dépôt dans le dossier `www` de WampServer :
+
+   ```
+   cd C:\wamp64\www
+   git clone https://github.com/NyloodzZ/ToDoList.git ToDoList
+   ```
+
+2. Démarrer WampServer, puis ouvrir phpMyAdmin (`http://localhost/phpmyadmin`).
+3. Onglet **Importer** : choisir le fichier `sql/todolist.sql` et lancer l'import. Le script crée la base `todolist`, ses 3 tables et les données de test.
+4. Vérifier les paramètres de connexion dans `includes/connexion-bdd.php` (par défaut : utilisateur `root`, mot de passe vide). Si MariaDB est le SGBD par défaut de WampServer et que MySQL écoute sur le port 3308, ajouter `port=3308;` dans le DSN.
+5. Ouvrir `http://localhost/ToDoList/` dans le navigateur.
+
+## Comptes de test
+
+| Identifiant | Mot de passe     |
+|-------------|------------------|
+| alice       | alice-pass-2026  |
+| bob         | bob-pass-2026    |
+
+## Organisation du projet
+
+```
+ToDoList/
+├── includes/   fichiers inclus par les pages (connexion, fonctions, gabarit)
+├── css/        feuille de style
+├── sql/        script de création de la base et données de test
+└── docs/       cahier des charges, guide des étapes, dossier de compréhension
+```
+
+## Avancement
+
+- [x] Étape 1 : mise en place (base de données, connexion, gabarit)
+- [ ] Étape 2 : les comptes
+- [ ] Étape 3 : lire les listes et les tâches
+- [ ] Étape 4 : créer, modifier, supprimer
+- [ ] Étape 5 : filtres, recherche et tri
+- [ ] Étape 6 : tableau de bord
+- [ ] Étape 7 : relecture de sécurité et finalisation
