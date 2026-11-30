@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . "/includes/demarrage.php";
 
 $titre = "Accueil";
+$messages = recupererMessages();
 ?>
 <?php require __DIR__ . "/includes/entete.php"; ?>
         <h1>Bienvenue sur ToDoList</h1>

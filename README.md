@@ -45,7 +45,7 @@ ToDoList/
 ## Avancement
 
 - [x] Étape 1 : mise en place (base de données, connexion, gabarit)
-- [ ] Étape 2 : les comptes
+- [x] Étape 2 : les comptes
 - [ ] Étape 3 : lire les listes et les tâches
 - [ ] Étape 4 : créer, modifier, supprimer
 - [ ] Étape 5 : filtres, recherche et tri
