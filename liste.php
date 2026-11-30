@@ -25,6 +25,7 @@ $messages = recupererMessages();
 <?php require __DIR__ . "/includes/entete.php"; ?>
         <h1><?= e($liste["nom"]) ?></h1>
         <p><a href="listes.php">&larr; Mes listes</a></p>
+        <p><a href="tache-ajouter.php?liste=<?= (int) $liste["id"] ?>">Ajouter une tâche</a></p>
 
 <?php if (count($taches) === 0): ?>
         <p>Cette liste ne contient aucune tâche.</p>
@@ -36,6 +37,7 @@ $messages = recupererMessages();
                     <th>Statut</th>
                     <th>Priorité</th>
                     <th>Échéance</th>
+                    <th>Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -50,9 +52,36 @@ $messages = recupererMessages();
                     <td><?= e(libelleStatut($tache["statut"])) ?></td>
                     <td><?= e(libellePriorite($tache["priorite"])) ?></td>
                     <td><?= $tache["echeance"] === null ? "Aucune" : e($tache["echeance"]) ?></td>
+                    <td>
+                        <form method="post" action="tache-statut.php">
+                            <input type="hidden" name="id" value="<?= (int) $tache["id"] ?>">
+                            <select name="statut">
+<?php foreach (statuts() as $valeur => $libelle): ?>
+                                <option value="<?= e($valeur) ?>"<?= $valeur === $tache["statut"] ? " selected" : "" ?>><?= e($libelle) ?></option>
+<?php endforeach; ?>
+                            </select>
+                            <button type="submit">Changer</button>
+                        </form>
+                        <form method="post" action="tache-supprimer.php">
+                            <input type="hidden" name="id" value="<?= (int) $tache["id"] ?>">
+                            <button type="submit">Supprimer</button>
+                        </form>
+                    </td>
                 </tr>
 <?php endforeach; ?>
             </tbody>
         </table>
 <?php endif; ?>
+
+        <h2>Gérer la liste</h2>
+        <form method="post" action="liste-renommer.php">
+            <input type="hidden" name="id" value="<?= (int) $liste["id"] ?>">
+            <label for="nom">Nom de la liste :</label>
+            <input type="text" id="nom" name="nom" value="<?= e($liste["nom"]) ?>">
+            <button type="submit">Renommer</button>
+        </form>
+        <form method="post" action="liste-supprimer.php">
+            <input type="hidden" name="id" value="<?= (int) $liste["id"] ?>">
+            <button type="submit">Supprimer la liste et ses tâches</button>
+        </form>
 <?php require __DIR__ . "/includes/pied.php"; ?>

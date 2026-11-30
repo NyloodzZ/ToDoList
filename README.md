@@ -47,7 +47,7 @@ ToDoList/
 - [x] Étape 1 : mise en place (base de données, connexion, gabarit)
 - [x] Étape 2 : les comptes
 - [x] Étape 3 : lire les listes et les tâches
-- [ ] Étape 4 : créer, modifier, supprimer
+- [x] Étape 4 : créer, modifier, supprimer
 - [ ] Étape 5 : filtres, recherche et tri
 - [ ] Étape 6 : tableau de bord
 - [ ] Étape 7 : relecture de sécurité et finalisation

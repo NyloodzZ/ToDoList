@@ -106,3 +106,65 @@ function libellePriorite(string $priorite): string
 {
     return priorites()[$priorite] ?? $priorite;
 }
+
+/**
+ * Réserve une page d'action aux requêtes POST (règle S7).
+ * Ouverte par un simple lien (GET), la page ne fait rien : elle renvoie vers Mes listes.
+ */
+function exigerPost(): void
+{
+    if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+        header("Location: listes.php");
+        exit;
+    }
+}
+
+/**
+ * Vérifie le nom d'une liste (règle S8).
+ * Renvoie le message d'erreur, ou null si le nom est valide.
+ */
+function verifierNomListe(string $nom): ?string
+{
+    if ($nom === "") {
+        return "Le nom de la liste est obligatoire.";
+    }
+    // La colonne nom fait 100 caractères au maximum (strlen compte les octets : on reste en dessous)
+    if (strlen($nom) > 100) {
+        return "Le nom de la liste ne doit pas dépasser 100 caractères.";
+    }
+    return null;
+}
+
+/**
+ * Vérifie les saisies d'une tâche (règle S8).
+ * Renvoie la liste des messages d'erreur (vide si tout est valide).
+ */
+function verifierTache(string $titre, string $description, string $priorite, string $echeance): array
+{
+    $erreurs = [];
+
+    if ($titre === "") {
+        $erreurs[] = "Le titre est obligatoire.";
+    } elseif (strlen($titre) > 150) {
+        $erreurs[] = "Le titre ne doit pas dépasser 150 caractères.";
+    }
+
+    if (strlen($description) > 1000) {
+        $erreurs[] = "La description ne doit pas dépasser 1000 caractères.";
+    }
+
+    // La priorité doit être une des valeurs autorisées (clés de priorites())
+    if (!isset(priorites()[$priorite])) {
+        $erreurs[] = "La priorité choisie n'est pas valide.";
+    }
+
+    // L'échéance est facultative ; si elle est remplie, ce doit être une vraie date AAAA-MM-JJ
+    if ($echeance !== "") {
+        $date = DateTime::createFromFormat("Y-m-d", $echeance);
+        if ($date === false || $date->format("Y-m-d") !== $echeance) {
+            $erreurs[] = "L'échéance n'est pas une date valide.";
+        }
+    }
+
+    return $erreurs;
+}

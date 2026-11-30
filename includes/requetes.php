@@ -85,3 +85,120 @@ function listerTaches(PDO $pdo, int $listeId, int $utilisateurId): array
     ]);
     return $requete->fetchAll();
 }
+
+/**
+ * Crée une liste pour l'utilisateur et renvoie son identifiant.
+ */
+function ajouterListe(PDO $pdo, string $nom, int $utilisateurId): int
+{
+    $requete = $pdo->prepare(
+        "INSERT INTO liste (nom, utilisateur_id) VALUES (:nom, :utilisateur_id)"
+    );
+    $requete->execute([
+        "nom" => $nom,
+        "utilisateur_id" => $utilisateurId,
+    ]);
+    return (int) $pdo->lastInsertId();
+}
+
+/**
+ * Renomme une liste, seulement si elle appartient à l'utilisateur (règle S6).
+ */
+function renommerListe(PDO $pdo, int $listeId, string $nom, int $utilisateurId): void
+{
+    $requete = $pdo->prepare(
+        "UPDATE liste SET nom = :nom WHERE id = :id AND utilisateur_id = :utilisateur_id"
+    );
+    $requete->execute([
+        "nom" => $nom,
+        "id" => $listeId,
+        "utilisateur_id" => $utilisateurId,
+    ]);
+}
+
+/**
+ * Supprime une liste, seulement si elle appartient à l'utilisateur (règle S6).
+ * Ses tâches sont supprimées avec elle (ON DELETE CASCADE).
+ */
+function supprimerListe(PDO $pdo, int $listeId, int $utilisateurId): void
+{
+    $requete = $pdo->prepare(
+        "DELETE FROM liste WHERE id = :id AND utilisateur_id = :utilisateur_id"
+    );
+    $requete->execute([
+        "id" => $listeId,
+        "utilisateur_id" => $utilisateurId,
+    ]);
+}
+
+/**
+ * Ajoute une tâche à une liste. Le statut n'est pas fourni : la base met "a_faire" par défaut.
+ * L'appelant doit avoir vérifié que la liste appartient à l'utilisateur (règle S6).
+ */
+function ajouterTache(PDO $pdo, int $listeId, string $titre, ?string $description, string $priorite, ?string $echeance): void
+{
+    $requete = $pdo->prepare(
+        "INSERT INTO tache (liste_id, titre, description, priorite, echeance)
+         VALUES (:liste_id, :titre, :description, :priorite, :echeance)"
+    );
+    $requete->execute([
+        "liste_id" => $listeId,
+        "titre" => $titre,
+        "description" => $description,
+        "priorite" => $priorite,
+        "echeance" => $echeance,
+    ]);
+}
+
+/**
+ * Renvoie une tâche SI sa liste appartient à l'utilisateur (règle S6), sinon false.
+ */
+function trouverTache(PDO $pdo, int $tacheId, int $utilisateurId): array|false
+{
+    $requete = $pdo->prepare(
+        "SELECT tache.*
+         FROM tache
+         INNER JOIN liste ON liste.id = tache.liste_id
+         WHERE tache.id = :id AND liste.utilisateur_id = :utilisateur_id"
+    );
+    $requete->execute([
+        "id" => $tacheId,
+        "utilisateur_id" => $utilisateurId,
+    ]);
+    return $requete->fetch();
+}
+
+/**
+ * Change le statut d'une tâche, seulement si sa liste appartient à l'utilisateur (règle S6).
+ */
+function changerStatutTache(PDO $pdo, int $tacheId, string $statut, int $utilisateurId): void
+{
+    $requete = $pdo->prepare(
+        "UPDATE tache
+         INNER JOIN liste ON liste.id = tache.liste_id
+         SET tache.statut = :statut
+         WHERE tache.id = :id AND liste.utilisateur_id = :utilisateur_id"
+    );
+    $requete->execute([
+        "statut" => $statut,
+        "id" => $tacheId,
+        "utilisateur_id" => $utilisateurId,
+    ]);
+}
+
+/**
+ * Supprime une tâche, seulement si sa liste appartient à l'utilisateur (règle S6).
+ */
+function supprimerTache(PDO $pdo, int $tacheId, int $utilisateurId): void
+{
+    $requete = $pdo->prepare(
+        "DELETE tache
+         FROM tache
+         INNER JOIN liste ON liste.id = tache.liste_id
+         WHERE tache.id = :id AND liste.utilisateur_id = :utilisateur_id"
+    );
+    $requete->execute([
+        "id" => $tacheId,
+        "utilisateur_id" => $utilisateurId,
+    ]);
+}
