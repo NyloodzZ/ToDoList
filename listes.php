@@ -33,4 +33,11 @@ $messages = recupererMessages();
 <?php endforeach; ?>
         </ul>
 <?php endif; ?>
+
+        <h2>Nouvelle liste</h2>
+        <form method="post" action="liste-ajouter.php">
+            <label for="nom">Nom :</label>
+            <input type="text" id="nom" name="nom">
+            <button type="submit">Créer la liste</button>
+        </form>
 <?php require __DIR__ . "/includes/pied.php"; ?>
