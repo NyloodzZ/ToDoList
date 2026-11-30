@@ -30,16 +30,20 @@ function identifiantConnecte(): ?string
 }
 
 /**
- * Réserve une page aux utilisateurs connectés (règle S5).
+ * Réserve une page aux utilisateurs connectés (règle S5) et renvoie l'id de l'utilisateur.
  * Un visiteur est renvoyé vers la connexion, avec un message, et le script s'arrête.
  */
-function reserverPage(): void
+function reserverPage(): int
 {
-    if (utilisateurConnecte() === null) {
+    $utilisateurId = utilisateurConnecte();
+
+    if ($utilisateurId === null) {
         ajouterMessage("erreur", "Vous devez être connecté pour accéder à cette page.");
         header("Location: connexion.php");
         exit;
     }
+
+    return $utilisateurId;
 }
 
 /**
@@ -60,4 +64,45 @@ function recupererMessages(): array
     $messages = $_SESSION["messages"] ?? [];
     unset($_SESSION["messages"]);
     return $messages;
+}
+
+/**
+ * Valeurs autorisées du statut d'une tâche et leur libellé.
+ * C'est le seul endroit où elles sont écrites : elles doivent correspondre à l'ENUM de la base.
+ */
+function statuts(): array
+{
+    return [
+        "a_faire" => "À faire",
+        "en_cours" => "En cours",
+        "terminee" => "Terminée",
+    ];
+}
+
+/**
+ * Valeurs autorisées de la priorité d'une tâche et leur libellé.
+ */
+function priorites(): array
+{
+    return [
+        "basse" => "Basse",
+        "normale" => "Normale",
+        "haute" => "Haute",
+    ];
+}
+
+/**
+ * Renvoie le libellé d'un statut (ou la valeur telle quelle si elle est inconnue).
+ */
+function libelleStatut(string $statut): string
+{
+    return statuts()[$statut] ?? $statut;
+}
+
+/**
+ * Renvoie le libellé d'une priorité (ou la valeur telle quelle si elle est inconnue).
+ */
+function libellePriorite(string $priorite): string
+{
+    return priorites()[$priorite] ?? $priorite;
 }
