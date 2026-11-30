@@ -36,6 +36,7 @@ Projet de BTS SIO 2 (option SLAM), partie 1 : PHP « classique » (chapitres 1 �
 
 ```
 ToDoList/
+├── *.php       les pages : écrans (listes, liste, tâche à ajouter) et pages d'action (liste-*, tache-*)
 ├── includes/   fichiers inclus par les pages (connexion, fonctions, gabarit)
 ├── css/        feuille de style
 ├── sql/        script de création de la base et données de test
