@@ -17,7 +17,7 @@ $identifiantConnecte = identifiantConnecte();
             <a href="index.php">Accueil</a>
 <?php if ($identifiantConnecte !== null): ?>
             <a href="listes.php">Mes listes</a>
-            <span>Connecté : <?= e($identifiantConnecte) ?></span>
+            <span>Connecté : <span class="pseudo"><?= e($identifiantConnecte) ?></span></span>
             <a href="deconnexion.php">Se déconnecter</a>
 <?php else: ?>
             <a href="connexion.php">Connexion</a>

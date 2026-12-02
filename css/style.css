@@ -81,6 +81,21 @@ small {
     color: #6b7280;
 }
 
+.pseudo {
+    font-weight: bold;
+    /* Dégradé avec la même couleur au début et à la fin, pour que la boucle soit invisible */
+    background: linear-gradient(90deg, red, orange, yellow, lime, cyan, blue, magenta, red);
+    background-size: 200% auto;      /* image 2 fois plus large que le texte : seule une moitié est visible */
+    -webkit-background-clip: text;   /* le fond n'apparaît que dans la forme des lettres */
+    background-clip: text;
+    color: transparent;              /* sans ça, la couleur du texte cacherait le fond */
+    animation: arc-en-ciel 4s linear infinite;
+}
+
+@keyframes arc-en-ciel {
+    to { background-position: 200% center; }   /* décale le fond d'une période complète */
+}
+
 /* ---------- Messages ---------- */
 .erreur,
 .succes {
