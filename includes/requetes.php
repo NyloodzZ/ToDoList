@@ -202,3 +202,57 @@ function supprimerTache(PDO $pdo, int $tacheId, int $utilisateurId): void
         "utilisateur_id" => $utilisateurId,
     ]);
 }
+
+/**
+ * Renvoie le nombre de listes de l'utilisateur.
+ */
+function compterListes(PDO $pdo, int $utilisateurId): int
+{
+    $requete = $pdo->prepare("SELECT COUNT(*) FROM liste WHERE utilisateur_id = :utilisateur_id");
+    $requete->execute(["utilisateur_id" => $utilisateurId]);
+    return (int) $requete->fetchColumn();
+}
+
+/**
+ * Renvoie le nombre de tâches de l'utilisateur pour chaque statut, sous la forme
+ * ["a_faire" => 3, "en_cours" => 0, "terminee" => 2].
+ * GROUP BY ne renvoie pas les statuts sans tâche : on part donc de 0 pour chacun.
+ */
+function compterTachesParStatut(PDO $pdo, int $utilisateurId): array
+{
+    $requete = $pdo->prepare(
+        "SELECT tache.statut, COUNT(*) AS nb
+         FROM tache
+         INNER JOIN liste ON liste.id = tache.liste_id
+         WHERE liste.utilisateur_id = :utilisateur_id
+         GROUP BY tache.statut"
+    );
+    $requete->execute(["utilisateur_id" => $utilisateurId]);
+
+    $comptes = array_fill_keys(array_keys(statuts()), 0);
+    foreach ($requete->fetchAll() as $ligne) {
+        $comptes[$ligne["statut"]] = (int) $ligne["nb"];
+    }
+    return $comptes;
+}
+
+/**
+ * Renvoie les 5 prochaines tâches de l'utilisateur : non terminées, avec une échéance,
+ * de la plus proche à la plus lointaine.
+ */
+function listerProchainesTaches(PDO $pdo, int $utilisateurId): array
+{
+    // LIMIT est écrit directement : un paramètre lié serait envoyé comme un texte ('5'), que LIMIT refuse
+    $requete = $pdo->prepare(
+        "SELECT tache.titre, tache.statut, tache.echeance, liste.id AS liste_id, liste.nom AS liste_nom
+         FROM tache
+         INNER JOIN liste ON liste.id = tache.liste_id
+         WHERE liste.utilisateur_id = :utilisateur_id
+           AND tache.statut <> 'terminee'
+           AND tache.echeance IS NOT NULL
+         ORDER BY tache.echeance, tache.id
+         LIMIT 5"
+    );
+    $requete->execute(["utilisateur_id" => $utilisateurId]);
+    return $requete->fetchAll();
+}
