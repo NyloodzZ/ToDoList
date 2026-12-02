@@ -9,8 +9,8 @@ $erreur = "";
 $identifiant = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $identifiant = trim($_POST["identifiant"] ?? "");
-    $mdp = $_POST["mdp"] ?? "";
+    $identifiant = lirePost("identifiant");
+    $mdp = lirePost("mdp", false);
 
     $utilisateur = trouverUtilisateurParIdentifiant($pdo, $identifiant);
 

@@ -7,8 +7,8 @@ require_once __DIR__ . "/includes/demarrage.php";
 $utilisateurId = reserverPage();
 exigerPost();
 
-$listeId = (int) ($_POST["id"] ?? 0);
-$nom = trim($_POST["nom"] ?? "");
+$listeId = (int) lirePost("id");
+$nom = lirePost("nom");
 
 // S6 : la liste doit appartenir à l'utilisateur, sinon "introuvable"
 if (trouverListe($pdo, $listeId, $utilisateurId) === false) {

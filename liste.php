@@ -7,7 +7,7 @@ require_once __DIR__ . "/includes/demarrage.php";
 $utilisateurId = reserverPage();
 
 // L'identifiant vient de l'adresse : on le force en entier ("abc" ou l'absence de valeur donnent 0)
-$listeId = (int) ($_GET["id"] ?? 0);
+$listeId = (int) lireGet("id");
 
 // La requête ne renvoie la liste que si elle appartient à l'utilisateur connecté (S6)
 $liste = trouverListe($pdo, $listeId, $utilisateurId);

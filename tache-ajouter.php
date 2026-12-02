@@ -7,7 +7,7 @@ require_once __DIR__ . "/includes/demarrage.php";
 $utilisateurId = reserverPage();
 
 // La liste visée est dans l'adresse (?liste=3), pour l'affichage du formulaire comme pour son envoi
-$listeId = (int) ($_GET["liste"] ?? 0);
+$listeId = (int) lireGet("liste");
 
 // S6 : la liste doit appartenir à l'utilisateur
 $liste = trouverListe($pdo, $listeId, $utilisateurId);
@@ -24,10 +24,10 @@ $priorite = "normale";
 $echeance = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $titreTache = trim($_POST["titre"] ?? "");
-    $description = trim($_POST["description"] ?? "");
-    $priorite = $_POST["priorite"] ?? "";
-    $echeance = trim($_POST["echeance"] ?? "");
+    $titreTache = lirePost("titre");
+    $description = lirePost("description");
+    $priorite = lirePost("priorite");
+    $echeance = lirePost("echeance");
 
     // S8 : vérification côté serveur
     $erreurs = verifierTache($titreTache, $description, $priorite, $echeance);

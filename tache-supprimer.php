@@ -7,7 +7,7 @@ require_once __DIR__ . "/includes/demarrage.php";
 $utilisateurId = reserverPage();
 exigerPost();
 
-$tacheId = (int) ($_POST["id"] ?? 0);
+$tacheId = (int) lirePost("id");
 
 // S6 : la tâche doit appartenir à l'utilisateur (via sa liste), sinon "introuvable"
 $tache = trouverTache($pdo, $tacheId, $utilisateurId);

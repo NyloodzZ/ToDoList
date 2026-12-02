@@ -183,13 +183,34 @@ function tris(): array
 }
 
 /**
- * Lit une valeur texte dans l'adresse ($_GET). Renvoie "" si elle est absente
- * ou si ce n'est pas un texte (par exemple ?q[]=a, qui donnerait un tableau).
+ * Lit une valeur texte dans un tableau reçu du navigateur ($_GET ou $_POST).
+ * Renvoie "" si elle est absente ou si ce n'est pas un texte (par exemple nom[]=a, qui donne
+ * un tableau et ferait échouer trim() avec strict_types). Les espaces autour sont retirés,
+ * sauf si $nettoyer vaut false (cas du mot de passe).
+ */
+function lireTexte(array $source, string $cle, bool $nettoyer = true): string
+{
+    $valeur = $source[$cle] ?? "";
+    if (!is_string($valeur)) {
+        return "";
+    }
+    return $nettoyer ? trim($valeur) : $valeur;
+}
+
+/**
+ * Lit une valeur texte dans l'adresse ($_GET).
  */
 function lireGet(string $cle): string
 {
-    $valeur = $_GET[$cle] ?? "";
-    return is_string($valeur) ? trim($valeur) : "";
+    return lireTexte($_GET, $cle);
+}
+
+/**
+ * Lit une valeur texte envoyée par un formulaire ($_POST).
+ */
+function lirePost(string $cle, bool $nettoyer = true): string
+{
+    return lireTexte($_POST, $cle, $nettoyer);
 }
 
 /**

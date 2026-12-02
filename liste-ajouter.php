@@ -7,7 +7,7 @@ require_once __DIR__ . "/includes/demarrage.php";
 $utilisateurId = reserverPage();   // S5 : réservée aux membres
 exigerPost();                      // S7 : rien ne se passe si la page est ouverte par un lien
 
-$nom = trim($_POST["nom"] ?? "");
+$nom = lirePost("nom");
 
 // S8 : vérification côté serveur
 $erreur = verifierNomListe($nom);
