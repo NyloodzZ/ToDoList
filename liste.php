@@ -18,6 +18,15 @@ if ($liste === false) {
 }
 
 $taches = listerTaches($pdo, $listeId, $utilisateurId);
+$nbTaches = count($taches);   // avant filtrage : sert à distinguer "liste vide" et "aucun résultat"
+
+// Choix de l'utilisateur, lus dans l'adresse (formulaire en GET)
+$statutChoisi = lireGet("statut");
+$prioriteChoisie = lireGet("priorite");
+$motChoisi = lireGet("q");
+$triChoisi = lireGet("tri");
+
+$taches = filtrerTaches($taches, $statutChoisi, $prioriteChoisie, $motChoisi, $triChoisi);
 
 $titre = $liste["nom"];
 $messages = recupererMessages();
@@ -27,8 +36,40 @@ $messages = recupererMessages();
         <p><a href="listes.php">&larr; Mes listes</a></p>
         <p><a href="tache-ajouter.php?liste=<?= (int) $liste["id"] ?>">Ajouter une tâche</a></p>
 
-<?php if (count($taches) === 0): ?>
+<?php if ($nbTaches > 0): ?>
+        <form method="get" action="liste.php">
+            <input type="hidden" name="id" value="<?= (int) $liste["id"] ?>">
+            <label for="statut">Statut :</label>
+            <select id="statut" name="statut">
+                <option value="">Tous</option>
+<?php foreach (statuts() as $valeur => $libelle): ?>
+                <option value="<?= e($valeur) ?>"<?= $valeur === $statutChoisi ? " selected" : "" ?>><?= e($libelle) ?></option>
+<?php endforeach; ?>
+            </select>
+            <label for="priorite">Priorité :</label>
+            <select id="priorite" name="priorite">
+                <option value="">Toutes</option>
+<?php foreach (priorites() as $valeur => $libelle): ?>
+                <option value="<?= e($valeur) ?>"<?= $valeur === $prioriteChoisie ? " selected" : "" ?>><?= e($libelle) ?></option>
+<?php endforeach; ?>
+            </select>
+            <label for="q">Titre contient :</label>
+            <input type="text" id="q" name="q" value="<?= e($motChoisi) ?>">
+            <label for="tri">Trier par :</label>
+            <select id="tri" name="tri">
+<?php foreach (tris() as $valeur => $libelle): ?>
+                <option value="<?= e($valeur) ?>"<?= $valeur === $triChoisi ? " selected" : "" ?>><?= e($libelle) ?></option>
+<?php endforeach; ?>
+            </select>
+            <button type="submit">Filtrer</button>
+            <a href="liste.php?id=<?= (int) $liste["id"] ?>">Réinitialiser</a>
+        </form>
+<?php endif; ?>
+
+<?php if ($nbTaches === 0): ?>
         <p>Cette liste ne contient aucune tâche.</p>
+<?php elseif (count($taches) === 0): ?>
+        <p>Aucune tâche ne correspond à votre recherche.</p>
 <?php else: ?>
         <table>
             <thead>

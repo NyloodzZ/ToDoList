@@ -168,3 +168,62 @@ function verifierTache(string $titre, string $description, string $priorite, str
 
     return $erreurs;
 }
+
+/**
+ * Valeurs autorisées du tri des tâches et leur libellé.
+ * "creation" est le tri par défaut (l'ordre dans lequel la base renvoie les tâches).
+ */
+function tris(): array
+{
+    return [
+        "creation" => "Date de création",
+        "titre" => "Titre",
+        "echeance" => "Échéance",
+    ];
+}
+
+/**
+ * Lit une valeur texte dans l'adresse ($_GET). Renvoie "" si elle est absente
+ * ou si ce n'est pas un texte (par exemple ?q[]=a, qui donnerait un tableau).
+ */
+function lireGet(string $cle): string
+{
+    $valeur = $_GET[$cle] ?? "";
+    return is_string($valeur) ? trim($valeur) : "";
+}
+
+/**
+ * Filtre puis trie des tâches déjà lues dans la base (règle S8 : les choix viennent de l'adresse).
+ * Un statut ou une priorité inconnus sont ignorés (pas de filtre), un tri inconnu donne le tri par défaut.
+ */
+function filtrerTaches(array $taches, string $statut, string $priorite, string $mot, string $tri): array
+{
+    // Filtres : array_filter garde les tâches pour lesquelles la fonction renvoie true
+    $taches = array_filter($taches, function (array $tache) use ($statut, $priorite, $mot): bool {
+        if (isset(statuts()[$statut]) && $tache["statut"] !== $statut) {
+            return false;
+        }
+        if (isset(priorites()[$priorite]) && $tache["priorite"] !== $priorite) {
+            return false;
+        }
+        // Recherche dans le titre, sans tenir compte des majuscules (limite : les lettres accentuées)
+        if ($mot !== "" && !str_contains(strtolower($tache["titre"]), strtolower($mot))) {
+            return false;
+        }
+        return true;
+    });
+
+    // Tri : usort compare deux tâches à la fois. strcmp renvoie un nombre négatif, nul ou positif.
+    // Depuis PHP 8, usort est stable : à égalité, les tâches gardent leur ordre d'origine.
+    usort($taches, function (array $a, array $b) use ($tri): int {
+        return match ($tri) {
+            "titre" => strcasecmp($a["titre"], $b["titre"]),
+            // Une tâche sans échéance (null) passe après les autres grâce à une date très lointaine
+            "echeance" => strcmp($a["echeance"] ?? "9999-12-31", $b["echeance"] ?? "9999-12-31"),
+            // "creation" et toute valeur inconnue : on ne change rien à l'ordre
+            default => 0,
+        };
+    });
+
+    return $taches;
+}
